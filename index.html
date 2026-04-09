@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Perpustakaan SMK Negeri 1 Gedong Tataan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: white;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #4facfe;
+    }
+
+    button {
+      grid-column: span 2;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #4facfe;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #007bff;
+    }
+
+    .preview {
+      text-align: center;
+    }
+
+    .preview img {
+      max-width: 100px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow-x: auto;
+    }
+
+    table th, table td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    table th {
+      background: #4facfe;
+      color: white;
+    }
+
+    table img {
+      width: 60px;
+      border-radius: 8px;
+    }
+
+    .delete-btn {
+      background: red;
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    @media(max-width: 600px){
+      button {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📚 Perpustakaan SMK Negeri 1 Gedong Tataan</h1>
+
+  <div class="container">
+
+    <form id="bookForm">
+      <input type="text" id="judul" placeholder="Judul Buku" required>
+      <input type="text" id="penerbit" placeholder="Nama Penerbit" required>
+      <input type="number" id="tahun" placeholder="Tahun" required>
+      <input type="number" id="stok" placeholder="Stok" required>
+      <input type="file" id="sampul" accept="image/*" required>
+
+      <button type="submit">Tambah Buku</button>
+    </form>
+
+    <div class="preview">
+      <p>Preview Sampul:</p>
+      <img id="previewImg" src="">
+    </div>
+
+    <h2 style="margin:20px 0;">📊 Laporan Buku</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Sampul</th>
+          <th>Judul</th>
+          <th>Penerbit</th>
+          <th>Tahun</th>
+          <th>Stok</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+
+  </div>
+
+  <script>
+    const form = document.getElementById('bookForm');
+    const tableBody = document.getElementById('tableBody');
+    const previewImg = document.getElementById('previewImg');
+    const sampulInput = document.getElementById('sampul');
+
+    let books = [];
+
+    // Preview gambar
+    sampulInput.addEventListener('change', function(){
+      const file = this.files[0];
+      if(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+          previewImg.src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+
+      const judul = document.getElementById('judul').value;
+      const penerbit = document.getElementById('penerbit').value;
+      const tahun = document.getElementById('tahun').value;
+      const stok = document.getElementById('stok').value;
+
+      const file = sampulInput.files[0];
+      const reader = new FileReader();
+
+      reader.onload = function(e){
+        const book = {
+          judul,
+          penerbit,
+          tahun,
+          stok,
+          sampul: e.target.result
+        };
+
+        books.push(book);
+        renderTable();
+        form.reset();
+        previewImg.src = "";
+      }
+
+      if(file){
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function renderTable(){
+      tableBody.innerHTML = "";
+
+      books.forEach((book, index) => {
+        tableBody.innerHTML += `
+          <tr>
+            <td>${index + 1}</td>
+            <td><img src="${book.sampul}"></td>
+            <td>${book.judul}</td>
+            <td>${book.penerbit}</td>
+            <td>${book.tahun}</td>
+            <td>${book.stok}</td>
+            <td><button class="delete-btn" onclick="deleteBook(${index})">Hapus</button></td>
+          </tr>
+        `;
+      });
+    }
+
+    function deleteBook(index){
+      books.splice(index, 1);
+      renderTable();
+    }
+  </script>
+
+</body>
+</html>
